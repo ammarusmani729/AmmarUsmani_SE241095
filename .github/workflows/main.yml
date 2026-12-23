@@ -7,17 +7,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
 # ── HOW? ──────────────────────────────────
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
       - name: Login to Docker Hub
+        if: ${{ env.DOCKER_USERNAME != '' && env.DOCKER_PASSWORD != '' }}
         uses: docker/login-action@v3
         with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          username: ${{ env.DOCKER_USERNAME }}
+          password: ${{ env.DOCKER_PASSWORD }}
       - name: Build and Push Image
         uses: docker/build-push-action@v5
         with:
-          push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}/myapp:latest
+          push: ${{ env.DOCKER_USERNAME != '' && env.DOCKER_PASSWORD != '' }}
+          tags: ${{ env.DOCKER_USERNAME != '' && format('{0}/myapp:latest', env.DOCKER_USERNAME) || 'myapp:latest' }}
